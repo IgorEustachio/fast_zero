@@ -9,7 +9,7 @@ from sqlalchemy.orm import (
     registry,
     relationship,
 )
-    
+
 table_registry = registry()
 
 
@@ -37,7 +37,7 @@ class User:
     )
 
 
-class TodoStatus(str, Enum):
+class TodoState(str, Enum):
     draft = 'draft'
     todo = 'todo'
     doing = 'doing'
@@ -52,6 +52,6 @@ class Todo:
     id: Mapped[int] = mapped_column(init=False, primary_key=True)
     title: Mapped[str]
     description: Mapped[str]
-    status: Mapped[TodoStatus]
+    status: Mapped[TodoState]
 
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))

@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from fast_zero.models import TodoStatus
+from fast_zero.models import TodoState
 
 
 class Message(BaseModel):
@@ -37,8 +37,18 @@ class FilterPage(BaseModel):
 class TodoSchema(BaseModel):
     title: str
     description: str
-    status: TodoStatus = Field(default=TodoStatus.todo)
+    state: TodoState
 
 
 class TodoPublic(TodoSchema):
     id: int
+
+
+class TodoList(BaseModel):
+    todos: list[TodoPublic]
+
+
+class FilterTodo(FilterPage):
+    title: str | None = Field(None, min_length=3, max_length=20)
+    description: str | None = Field(None, min_length=3, max_length=20)
+    state: TodoState | None = None
