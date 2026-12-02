@@ -52,6 +52,6 @@ class Todo:
     id: Mapped[int] = mapped_column(init=False, primary_key=True)
     title: Mapped[str]
     description: Mapped[str]
-    status: Mapped[TodoState]
+    state: Mapped[TodoState]
 
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
