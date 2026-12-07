@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import (  # ext de extension
     AsyncSession,
     create_async_engine,
 )
-from sqlalchemy.pool import StaticPool
+from testcontainers.postgres import PostgresContainer
 
 from fast_zero.app import app
 from fast_zero.database import get_session
@@ -40,21 +40,25 @@ def client(session):  # ← recebe a session de teste (banco em memória)
     app.dependency_overrides.clear()
 
 
+@pytest.fixture(scope='session')
+def engine():
+    with PostgresContainer('postgres:17', driver='psycopg') as postgres:
+        yield create_async_engine(postgres.get_connection_url())
+
+
 @pytest_asyncio.fixture
 async def session():
-    engine = create_async_engine(
-        'sqlite+aiosqlite:///:memory:',
-        connect_args={'check_same_thread': False},
-        poolclass=StaticPool,
-    )
-    async with engine.begin() as conn:
-        await conn.run_sync(table_registry.metadata.create_all)
+    with PostgresContainer('postgres:17', driver='psycopg') as postgres:
+        engine = create_async_engine(postgres.get_connection_url())
 
-    async with AsyncSession(engine, expire_on_commit=False) as session:
-        yield session
+        async with engine.begin() as conn:
+            await conn.run_sync(table_registry.metadata.create_all)
 
-    async with engine.begin() as conn:
-        await conn.run_sync(table_registry.metadata.drop_all)
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            yield session
+
+        async with engine.begin() as conn:
+            await conn.run_sync(table_registry.metadata.drop_all)
 
 
 @contextmanager
